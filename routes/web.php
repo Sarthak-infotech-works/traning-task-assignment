@@ -160,8 +160,10 @@ use App\Http\Controllers\tables\DatatableExtensions;
 use App\Http\Controllers\charts\ApexCharts;
 use App\Http\Controllers\charts\ChartJs;
 use App\Http\Controllers\maps\Leaflet;
+use App\Http\Controllers\product\ProductController;
 use App\Mail\TestMail;
 use Illuminate\Support\Facades\Mail;
+use Symfony\Component\HttpFoundation\Request;
 
 // Main Page Route
 Route::get('/', [Analytics::class, 'index'])->name('dashboard-analytics')->middleware('auth');
@@ -362,23 +364,15 @@ Route::get('/laravel/user-management', [UserManagement::class, 'UserManagement']
 Route::resource('/user-list', UserManagement::class);
 
 
-
-// Route::get('/test-email', function () {
-//     Mail::to('Sarthak.Mahulikar@infotech.works')->send(new TestMail());
-//     return 'Email sent successfully!';
-// });
-
-
-// My routes
-
+// my routes
 Route::get('/register', [AuthController::class, 'showregisterForm'])->name('register');
 Route::post('/auth/register/create', [AuthController::class, 'register'])->name('signup-submit');
-//Routes for registration OTP
+// routes for registration otp
 Route::get('/register/otp', [AuthController::class, 'showOtpForm'])->name('otp-form');
 Route::post('/register/otp', [AuthController::class, 'verifyOtp'])->name('otp-verify')->middleware('throttle:5,10');
 Route::get('/register/otp/resend', [AuthController::class, 'resendOtp'])->name('otp-resend')->middleware('throttle:2,10');
 
-// Routes for Login and login Otp
+// routes for login and login otp
 Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login-submit');
 
@@ -387,6 +381,22 @@ Route::post('/login/otp', [AuthController::class, 'verifyLoginOtp'])->name('logi
 Route::get('/login/otp/resend', [AuthController::class, 'resendLoginOtp'])->name('login-otp-resend')->middleware('throttle:2,10');
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
+
+// product routes
+Route::get('/products', [ProductController::class, 'loadListProductView'])->name('list-product');
+Route::prefix('product')->group(function () {
+  Route::post('/upload-image', function (Request $request) {
+    $path = $request->file('image')->store('products', 'public');
+    return response()->json(['path' => $path,]);
+  });
+  Route::get('/add', [ProductController::class, 'loadAddProductView'])->name('add-product');
+  Route::post('/add', [ProductController::class, 'addProduct'])->name('add-product-submit');
+  Route::prefix('/{product_id}')->group(function () {
+    Route::get('', [ProductController::class, 'getProductById'])->name('get-product');
+    Route::post('/update', [ProductController::class, 'updateProduct'])->name('update-product-submit');
+    Route::delete('/delete', [ProductController::class, 'deleteProduct'])->name('delete-product-submit');
+  });
+});
 
 
 Route::middleware([

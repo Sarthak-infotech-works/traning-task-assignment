@@ -16,3 +16,8 @@ $configData['layout']='blank';
 (( $configData["layout"] === 'blank') ? 'layouts.blankLayout' :
 (($configData["layout"] === 'front') ? 'layouts.layoutFront' : 'layouts.contentNavbarLayout') )))
 @endisset
+
+<!-- if(request()->is('product*'))
+{
+$configData['layout']='blank';
+} -->

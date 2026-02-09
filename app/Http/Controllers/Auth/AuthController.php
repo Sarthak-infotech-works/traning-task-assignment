@@ -145,7 +145,7 @@ class AuthController extends Controller
     return redirect()->route('login-otp-form')->with('info', "OTP sent to your email");
   }
 
-  //for loading login otp form
+  // for loading login otp form
   public function showLoginOtpForm()
   {
     if (!session()->has('login_user_id')) {
